@@ -52,7 +52,7 @@ public class EquipeService : IEquipeService
         Trouver(id);
 
         // RG10 : une équipe rattachée à au moins un employé ne peut pas être supprimée.
-        if (_employeRepository.GetAll().Any(e => e.IdEquipe == id))
+        if (_employeRepository.ObtenirTous().Any(e => e.IdEquipe == id))
             throw new InvalidOperationException(
                 "Suppression impossible : des employés sont rattachés à cette équipe. Réaffectez-les d'abord.");
 
