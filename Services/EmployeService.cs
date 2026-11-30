@@ -1,4 +1,8 @@
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Mail;
 using GestPerso.DTOs;
 using GestPerso.Models;
 using GestPerso.Repositories.Interfaces;
@@ -18,19 +22,20 @@ namespace GestPerso.Services
         // Ajouter un employé
         public void Ajouter(EmployeDto employeDto)
         {
-            var employe = new Employe
+            if (employeDto == null)
+                throw new ArgumentNullException(nameof(employeDto));
+
+            ValiderInformations(employeDto);
+
+            // Vérifier l'unicité du matricule
+            if (_employeRepository.ObtenirParMatricule(
+                employeDto.Matricule) != null)
             {
-                Matricule = employeDto.Matricule,
-                Nom = employeDto.Nom,
-                Prenom = employeDto.Prenom,
-                Email = employeDto.Email,
-                Telephone = employeDto.Telephone,
-                DateNaissance = employeDto.DateNaissance,
-                DateEmbauche = employeDto.DateEmbauche,
-                DepartementId = employeDto.DepartementId,
-                PosteId = employeDto.PosteId,
-                EquipeId = employeDto.EquipeId
-            };
+                throw new InvalidOperationException(
+                    "Ce matricule existe déjà.");
+            }
+
+            var employe = ConvertirEnModele(employeDto);
 
             _employeRepository.Ajouter(employe);
         }
@@ -39,36 +44,46 @@ namespace GestPerso.Services
         public IEnumerable<EmployeDto> ObtenirTous()
         {
             return _employeRepository.ObtenirTous()
-                .Select(e => ConvertirEnDto(e));
+                .Select(ConvertirEnDto);
         }
 
-        // Rechercher par matricule
+        // Rechercher un employé par matricule
         public EmployeDto? ObtenirParMatricule(string matricule)
         {
-            var employe = _employeRepository.ObtenirParMatricule(matricule);
+            if (string.IsNullOrWhiteSpace(matricule))
+                throw new ArgumentException(
+                    "Le matricule est obligatoire.");
 
-            if (employe == null)
-                return null;
+            var employe =
+                _employeRepository.ObtenirParMatricule(matricule);
 
-            return ConvertirEnDto(employe);
+            return employe == null
+                ? null
+                : ConvertirEnDto(employe);
         }
 
         // Modifier un employé
         public bool Modifier(string matricule, EmployeDto employeDto)
         {
-            var employe = new Employe
-            {
-                Matricule = matricule,
-                Nom = employeDto.Nom,
-                Prenom = employeDto.Prenom,
-                Email = employeDto.Email,
-                Telephone = employeDto.Telephone,
-                DateNaissance = employeDto.DateNaissance,
-                DateEmbauche = employeDto.DateEmbauche,
-                DepartementId = employeDto.DepartementId,
-                PosteId = employeDto.PosteId,
-                EquipeId = employeDto.EquipeId
-            };
+            if (employeDto == null)
+                throw new ArgumentNullException(nameof(employeDto));
+
+            if (string.IsNullOrWhiteSpace(matricule))
+                throw new ArgumentException(
+                    "Le matricule est obligatoire.");
+
+            ValiderInformations(employeDto);
+
+            // Vérifier que l'employé existe
+            var employeExistant =
+                _employeRepository.ObtenirParMatricule(matricule);
+
+            if (employeExistant == null)
+                return false;
+
+            // Conserver le matricule de l'employé
+            var employe = ConvertirEnModele(employeDto);
+            employe.Matricule = matricule;
 
             return _employeRepository.Modifier(matricule, employe);
         }
@@ -76,10 +91,14 @@ namespace GestPerso.Services
         // Supprimer un employé
         public bool Supprimer(string matricule)
         {
+            if (string.IsNullOrWhiteSpace(matricule))
+                throw new ArgumentException(
+                    "Le matricule est obligatoire.");
+
             return _employeRepository.Supprimer(matricule);
         }
 
-        // Rechercher et filtrer
+        // Rechercher et filtrer les employés
         public IEnumerable<EmployeDto> Rechercher(
             string? recherche,
             int? departementId,
@@ -91,10 +110,74 @@ namespace GestPerso.Services
                 departementId,
                 posteId,
                 equipeId)
-                .Select(e => ConvertirEnDto(e));
+                .Select(ConvertirEnDto);
         }
 
-        // Convertir un modèle Employe en EmployeDto
+        // Trier les employés
+        public IEnumerable<EmployeDto> Trier(
+            string critere,
+            bool ordreDecroissant)
+        {
+            return _employeRepository.Trier(
+                critere,
+                ordreDecroissant)
+                .Select(ConvertirEnDto);
+        }
+
+        // Vérifier les informations obligatoires
+        private static void ValiderInformations(EmployeDto employeDto)
+        {
+            if (string.IsNullOrWhiteSpace(employeDto.Matricule))
+                throw new ArgumentException(
+                    "Le matricule est obligatoire.");
+
+            if (string.IsNullOrWhiteSpace(employeDto.Nom))
+                throw new ArgumentException(
+                    "Le nom est obligatoire.");
+
+            if (string.IsNullOrWhiteSpace(employeDto.Prenom))
+                throw new ArgumentException(
+                    "Le prénom est obligatoire.");
+
+            // Vérifier l'adresse e-mail uniquement si elle est renseignée
+            if (!string.IsNullOrWhiteSpace(employeDto.Email))
+            {
+                try
+                {
+                    var adresse = new MailAddress(employeDto.Email);
+
+                    if (adresse.Address != employeDto.Email)
+                        throw new ArgumentException(
+                            "L'adresse e-mail est invalide.");
+                }
+                catch (FormatException)
+                {
+                    throw new ArgumentException(
+                        "L'adresse e-mail est invalide.");
+                }
+            }
+        }
+
+        // Convertir EmployeDto en Employe
+        private static Employe ConvertirEnModele(
+            EmployeDto employeDto)
+        {
+            return new Employe
+            {
+                Matricule = employeDto.Matricule,
+                Nom = employeDto.Nom,
+                Prenom = employeDto.Prenom,
+                DateNaissance = employeDto.DateNaissance,
+                Adresse = employeDto.Adresse,
+                Telephone = employeDto.Telephone,
+                Email = employeDto.Email,
+                IdDepartement = employeDto.IdDepartement,
+                IdPoste = employeDto.IdPoste,
+                IdEquipe = employeDto.IdEquipe
+            };
+        }
+
+        // Convertir Employe en EmployeDto
         private static EmployeDto ConvertirEnDto(Employe employe)
         {
             return new EmployeDto
@@ -102,13 +185,13 @@ namespace GestPerso.Services
                 Matricule = employe.Matricule,
                 Nom = employe.Nom,
                 Prenom = employe.Prenom,
-                Email = employe.Email,
-                Telephone = employe.Telephone,
                 DateNaissance = employe.DateNaissance,
-                DateEmbauche = employe.DateEmbauche,
-                DepartementId = employe.DepartementId,
-                PosteId = employe.PosteId,
-                EquipeId = employe.EquipeId
+                Adresse = employe.Adresse,
+                Telephone = employe.Telephone,
+                Email = employe.Email,
+                IdDepartement = employe.IdDepartement,
+                IdPoste = employe.IdPoste,
+                IdEquipe = employe.IdEquipe
             };
         }
     }

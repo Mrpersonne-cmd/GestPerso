@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using GestPerso.DTOs;
 
 namespace GestPerso.Services.Interfaces
@@ -11,7 +12,7 @@ namespace GestPerso.Services.Interfaces
         // Récupérer tous les employés
         IEnumerable<EmployeDto> ObtenirTous();
 
-        // Rechercher un employé par son matricule
+        // Rechercher un employé par matricule
         EmployeDto? ObtenirParMatricule(string matricule);
 
         // Modifier un employé
@@ -26,5 +27,10 @@ namespace GestPerso.Services.Interfaces
             int? departementId,
             int? posteId,
             int? equipeId);
+
+        // Trier les employés
+        IEnumerable<EmployeDto> Trier(
+            string critere,
+            bool ordreDecroissant);
     }
 }
