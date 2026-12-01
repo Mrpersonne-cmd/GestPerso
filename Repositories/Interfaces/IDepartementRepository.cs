@@ -4,10 +4,10 @@ namespace GestPerso.Repositories.Interfaces;
 
 public interface IDepartementRepository
 {
-    IEnumerable<Departement> GetAll();
-    Departement? GetById(int idDepartement);
-    bool Exists(int idDepartement);
-    void Add(Departement departement);
-    void Update(Departement departement);
-    bool Delete(int idDepartement);
+    IEnumerable<Departement> ObtenirTous();
+    Departement? ObtenirParId(int idDepartement);
+    bool Existe(int idDepartement);
+    void Ajouter(Departement departement);
+    bool Modifier(int idDepartement, Departement departement);
+    bool Supprimer(int idDepartement);
 }

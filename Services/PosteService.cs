@@ -18,19 +18,19 @@ public class PosteService : IPosteService
         _employeRepository = employeRepository;
     }
 
-    public IEnumerable<PosteDto> GetAll() =>
-        _posteRepository.GetAll().Select(ToDto);
+    public IEnumerable<PosteDto> ObtenirTous() =>
+        _posteRepository.ObtenirTous().Select(VersDto);
 
-    public PosteDto GetById(int idPoste) =>
-        ToDto(Trouver(idPoste));
+    public PosteDto ObtenirParId(int idPoste) =>
+        VersDto(Trouver(idPoste));
 
-    public PosteDto Create(PosteDto dto)
+    public PosteDto Creer(PosteDto dto)
     {
         if (dto.IdPoste <= 0)
             throw new ArgumentException("L'identifiant doit être un entier positif.");
         if (string.IsNullOrWhiteSpace(dto.Intitule))
             throw new ArgumentException("L'intitulé ne peut pas être vide.");
-        if (_posteRepository.Exists(dto.IdPoste))
+        if (_posteRepository.Existe(dto.IdPoste))
             throw new InvalidOperationException("Cet identifiant de poste existe déjà.");
 
         var poste = new Poste
@@ -38,32 +38,39 @@ public class PosteService : IPosteService
             IdPoste = dto.IdPoste,
             Intitule = dto.Intitule.Trim()
         };
-        _posteRepository.Add(poste);
-        return ToDto(poste);
+        _posteRepository.Ajouter(poste);
+        return VersDto(poste);
     }
 
-    public PosteDto Update(int idPoste, PosteDto dto)
-    {
-        var poste = Trouver(idPoste);
-        poste.ModifierIntitule(dto.Intitule.Trim());
-        _posteRepository.Update(poste);
-        return ToDto(poste);
-    }
-
-    public void Delete(int idPoste)
+    public PosteDto Modifier(int idPoste, PosteDto dto)
     {
         Trouver(idPoste);
-        if (_employeRepository.ExisteParPoste(idPoste))
+        if (string.IsNullOrWhiteSpace(dto.Intitule))
+            throw new ArgumentException("L'intitulé ne peut pas être vide.");
+
+        _posteRepository.Modifier(
+            idPoste,
+            new Poste { IdPoste = idPoste, Intitule = dto.Intitule.Trim() });
+
+        return ObtenirParId(idPoste);
+    }
+
+    public void Supprimer(int idPoste)
+    {
+        Trouver(idPoste);
+
+        if (_employeRepository.ObtenirTous().Any(e => e.IdPoste == idPoste))
             throw new InvalidOperationException(
                 "Suppression impossible : des employés occupent encore ce poste.");
-        _posteRepository.Delete(idPoste);
+
+        _posteRepository.Supprimer(idPoste);
     }
 
     private Poste Trouver(int idPoste) =>
-        _posteRepository.GetById(idPoste)
+        _posteRepository.ObtenirParId(idPoste)
         ?? throw new KeyNotFoundException($"Le poste {idPoste} n'existe pas.");
 
-    private static PosteDto ToDto(Poste p) => new()
+    private static PosteDto VersDto(Poste p) => new()
     {
         IdPoste = p.IdPoste,
         Intitule = p.Intitule

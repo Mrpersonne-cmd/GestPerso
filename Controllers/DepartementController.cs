@@ -16,41 +16,41 @@ public class DepartementController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<DepartementDto>> GetAll() => Ok(_service.GetAll());
+    public ActionResult<IEnumerable<DepartementDto>> ObtenirTous() => Ok(_service.ObtenirTous());
 
     [HttpGet("{id:int}")]
-    public ActionResult<DepartementDto> GetById(int id)
+    public ActionResult<DepartementDto> ObtenirParId(int id)
     {
-        try { return Ok(_service.GetById(id)); }
+        try { return Ok(_service.ObtenirParId(id)); }
         catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
     }
 
     [HttpPost]
-    public ActionResult<DepartementDto> Create(DepartementDto dto)
+    public ActionResult<DepartementDto> Creer(DepartementDto dto)
     {
         try
         {
-            var cree = _service.Create(dto);
-            return CreatedAtAction(nameof(GetById), new { id = cree.IdDepartement }, cree);
+            var cree = _service.Creer(dto);
+            return CreatedAtAction(nameof(ObtenirParId), new { id = cree.IdDepartement }, cree);
         }
         catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
         catch (InvalidOperationException ex) { return Conflict(new { message = ex.Message }); }
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult<DepartementDto> Update(int id, DepartementDto dto)
+    public ActionResult<DepartementDto> Modifier(int id, DepartementDto dto)
     {
-        try { return Ok(_service.Update(id, dto)); }
+        try { return Ok(_service.Modifier(id, dto)); }
         catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
         catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
     }
 
     [HttpDelete("{id:int}")]
-    public IActionResult Delete(int id)
+    public IActionResult Supprimer(int id)
     {
         try
         {
-            _service.Delete(id);
+            _service.Supprimer(id);
             return NoContent();
         }
         catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }

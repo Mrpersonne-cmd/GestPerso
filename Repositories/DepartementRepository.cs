@@ -13,25 +13,29 @@ public class DepartementRepository : IDepartementRepository
         _store = store;
     }
 
-    public IEnumerable<Departement> GetAll() => _store.Departements.ToList();
+    public IEnumerable<Departement> ObtenirTous() => _store.Departements.ToList();
 
-    public Departement? GetById(int idDepartement) =>
+    public Departement? ObtenirParId(int idDepartement) =>
         _store.Departements.FirstOrDefault(d => d.IdDepartement == idDepartement);
 
-    public bool Exists(int idDepartement) =>
+    public bool Existe(int idDepartement) =>
         _store.Departements.Any(d => d.IdDepartement == idDepartement);
 
-    public void Add(Departement departement) => _store.Departements.Add(departement);
+    public void Ajouter(Departement departement) => _store.Departements.Add(departement);
 
-    public void Update(Departement departement)
+    public bool Modifier(int idDepartement, Departement departement)
     {
-        var existant = GetById(departement.IdDepartement);
-        existant?.ModifierNom(departement.Nom);
+        var existant = ObtenirParId(idDepartement);
+        if (existant == null)
+            return false;
+
+        existant.ModifierNom(departement.Nom);
+        return true;
     }
 
-    public bool Delete(int idDepartement)
+    public bool Supprimer(int idDepartement)
     {
-        var departement = GetById(idDepartement);
+        var departement = ObtenirParId(idDepartement);
         return departement != null && _store.Departements.Remove(departement);
     }
 }

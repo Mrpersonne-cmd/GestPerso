@@ -1,13 +1,12 @@
-using GestPerso.Models;
+using GestPerso.DTOs;
 
-namespace GestPerso.Repositories.Interfaces;
+namespace GestPerso.Services.Interfaces;
 
-public interface IPosteRepository
+public interface IPosteService
 {
-    IEnumerable<Poste> GetAll();
-    Poste? GetById(int idPoste);
-    bool Exists(int idPoste);
-    void Add(Poste poste);
-    void Update(Poste poste);
-    bool Delete(int idPoste);
+    IEnumerable<PosteDto> ObtenirTous();
+    PosteDto ObtenirParId(int idPoste);
+    PosteDto Creer(PosteDto dto);
+    PosteDto Modifier(int idPoste, PosteDto dto);
+    void Supprimer(int idPoste);
 }

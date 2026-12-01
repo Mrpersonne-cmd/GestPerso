@@ -18,19 +18,19 @@ public class DepartementService : IDepartementService
         _employeRepository = employeRepository;
     }
 
-    public IEnumerable<DepartementDto> GetAll() =>
-        _departementRepository.GetAll().Select(ToDto);
+    public IEnumerable<DepartementDto> ObtenirTous() =>
+        _departementRepository.ObtenirTous().Select(VersDto);
 
-    public DepartementDto GetById(int idDepartement) =>
-        ToDto(Trouver(idDepartement));
+    public DepartementDto ObtenirParId(int idDepartement) =>
+        VersDto(Trouver(idDepartement));
 
-    public DepartementDto Create(DepartementDto dto)
+    public DepartementDto Creer(DepartementDto dto)
     {
         if (dto.IdDepartement <= 0)
             throw new ArgumentException("L'identifiant doit être un entier positif.");
         if (string.IsNullOrWhiteSpace(dto.Nom))
             throw new ArgumentException("Le nom ne peut pas être vide.");
-        if (_departementRepository.Exists(dto.IdDepartement))
+        if (_departementRepository.Existe(dto.IdDepartement))
             throw new InvalidOperationException("Cet identifiant de département existe déjà.");
 
         var departement = new Departement
@@ -38,32 +38,39 @@ public class DepartementService : IDepartementService
             IdDepartement = dto.IdDepartement,
             Nom = dto.Nom.Trim()
         };
-        _departementRepository.Add(departement);
-        return ToDto(departement);
+        _departementRepository.Ajouter(departement);
+        return VersDto(departement);
     }
 
-    public DepartementDto Update(int idDepartement, DepartementDto dto)
-    {
-        var departement = Trouver(idDepartement);
-        departement.ModifierNom(dto.Nom.Trim());
-        _departementRepository.Update(departement);
-        return ToDto(departement);
-    }
-
-    public void Delete(int idDepartement)
+    public DepartementDto Modifier(int idDepartement, DepartementDto dto)
     {
         Trouver(idDepartement);
-        if (_employeRepository.ExisteParDepartement(idDepartement))
+        if (string.IsNullOrWhiteSpace(dto.Nom))
+            throw new ArgumentException("Le nom ne peut pas être vide.");
+
+        _departementRepository.Modifier(
+            idDepartement,
+            new Departement { IdDepartement = idDepartement, Nom = dto.Nom.Trim() });
+
+        return ObtenirParId(idDepartement);
+    }
+
+    public void Supprimer(int idDepartement)
+    {
+        Trouver(idDepartement);
+
+        if (_employeRepository.ObtenirTous().Any(e => e.IdDepartement == idDepartement))
             throw new InvalidOperationException(
                 "Suppression impossible : des employés appartiennent encore à ce département.");
-        _departementRepository.Delete(idDepartement);
+
+        _departementRepository.Supprimer(idDepartement);
     }
 
     private Departement Trouver(int idDepartement) =>
-        _departementRepository.GetById(idDepartement)
+        _departementRepository.ObtenirParId(idDepartement)
         ?? throw new KeyNotFoundException($"Le département {idDepartement} n'existe pas.");
 
-    private static DepartementDto ToDto(Departement d) => new()
+    private static DepartementDto VersDto(Departement d) => new()
     {
         IdDepartement = d.IdDepartement,
         Nom = d.Nom

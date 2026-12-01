@@ -13,25 +13,29 @@ public class PosteRepository : IPosteRepository
         _store = store;
     }
 
-    public IEnumerable<Poste> GetAll() => _store.Postes.ToList();
+    public IEnumerable<Poste> ObtenirTous() => _store.Postes.ToList();
 
-    public Poste? GetById(int idPoste) =>
+    public Poste? ObtenirParId(int idPoste) =>
         _store.Postes.FirstOrDefault(p => p.IdPoste == idPoste);
 
-    public bool Exists(int idPoste) =>
+    public bool Existe(int idPoste) =>
         _store.Postes.Any(p => p.IdPoste == idPoste);
 
-    public void Add(Poste poste) => _store.Postes.Add(poste);
+    public void Ajouter(Poste poste) => _store.Postes.Add(poste);
 
-    public void Update(Poste poste)
+    public bool Modifier(int idPoste, Poste poste)
     {
-        var existant = GetById(poste.IdPoste);
-        existant?.ModifierIntitule(poste.Intitule);
+        var existant = ObtenirParId(idPoste);
+        if (existant == null)
+            return false;
+
+        existant.ModifierIntitule(poste.Intitule);
+        return true;
     }
 
-    public bool Delete(int idPoste)
+    public bool Supprimer(int idPoste)
     {
-        var poste = GetById(idPoste);
+        var poste = ObtenirParId(idPoste);
         return poste != null && _store.Postes.Remove(poste);
     }
 }
