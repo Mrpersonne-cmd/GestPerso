@@ -13,10 +13,20 @@ namespace GestPerso.Services
     public class EmployeService : IEmployeService
     {
         private readonly IEmployeRepository _employeRepository;
+        private readonly IDepartementRepository _departementRepository;
+        private readonly IPosteRepository _posteRepository;
+        private readonly IEquipeRepository _equipeRepository;
 
-        public EmployeService(IEmployeRepository employeRepository)
+        public EmployeService(
+            IEmployeRepository employeRepository,
+            IDepartementRepository departementRepository,
+            IPosteRepository posteRepository,
+            IEquipeRepository equipeRepository)
         {
             _employeRepository = employeRepository;
+            _departementRepository = departementRepository;
+            _posteRepository = posteRepository;
+            _equipeRepository = equipeRepository;
         }
 
         // Ajouter un employé
@@ -33,6 +43,28 @@ namespace GestPerso.Services
             {
                 throw new InvalidOperationException(
                     "Ce matricule existe déjà.");
+            }
+
+            // RG04 : vérifier que le département existe
+            if (!_departementRepository.Existe(employeDto.IdDepartement))
+            {
+                throw new InvalidOperationException(
+                    "Le département spécifié n'existe pas.");
+            }
+
+            // RG05 : vérifier que le poste existe
+            if (!_posteRepository.Existe(employeDto.IdPoste))
+            {
+                throw new InvalidOperationException(
+                    "Le poste spécifié n'existe pas.");
+            }
+
+            // RG13 : vérifier que l'équipe existe si elle est renseignée
+            if (employeDto.IdEquipe.HasValue &&
+                !_equipeRepository.Existe(employeDto.IdEquipe.Value))
+            {
+                throw new InvalidOperationException(
+                    "L'équipe spécifiée n'existe pas.");
             }
 
             var employe = ConvertirEnModele(employeDto);
@@ -80,6 +112,28 @@ namespace GestPerso.Services
 
             if (employeExistant == null)
                 return false;
+
+            // RG04 : vérifier que le département existe
+            if (!_departementRepository.Existe(employeDto.IdDepartement))
+            {
+                throw new InvalidOperationException(
+                    "Le département spécifié n'existe pas.");
+            }
+
+            // RG05 : vérifier que le poste existe
+            if (!_posteRepository.Existe(employeDto.IdPoste))
+            {
+                throw new InvalidOperationException(
+                    "Le poste spécifié n'existe pas.");
+            }
+
+            // RG13 : vérifier que l'équipe existe si elle est renseignée
+            if (employeDto.IdEquipe.HasValue &&
+                !_equipeRepository.Existe(employeDto.IdEquipe.Value))
+            {
+                throw new InvalidOperationException(
+                    "L'équipe spécifiée n'existe pas.");
+            }
 
             // Conserver le matricule de l'employé
             var employe = ConvertirEnModele(employeDto);
