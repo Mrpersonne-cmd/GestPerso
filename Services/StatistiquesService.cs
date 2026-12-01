@@ -28,9 +28,9 @@ public class StatistiquesService : IStatistiquesService
     public StatistiquesDto Calculer()
     {
         var employes = _employeRepository.ObtenirTous().ToList();
-        var departements = _departementRepository.GetAll().ToList();
-        var postes = _posteRepository.GetAll().ToList();
-        var equipes = _equipeRepository.GetAll().ToList();
+        var departements = _departementRepository.ObtenirTous().ToList();
+        var postes = _posteRepository.ObtenirTous().ToList();
+        var equipes = _equipeRepository.ObtenirTous().ToList();
 
         return new StatistiquesDto
         {

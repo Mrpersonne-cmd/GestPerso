@@ -4,9 +4,9 @@ namespace GestPerso.Services.Interfaces;
 
 public interface IEquipeService
 {
-    IEnumerable<EquipeDto> GetAll();
-    EquipeDto GetById(int id);
-    EquipeDto Create(EquipeDto dto);
-    EquipeDto Update(int id, EquipeDto dto);
-    void Delete(int id);
+    IEnumerable<EquipeDto> ObtenirTous();
+    EquipeDto ObtenirParId(int id);
+    EquipeDto Ajouter(EquipeDto dto);
+    EquipeDto Modifier(int id, EquipeDto dto);
+    void Supprimer(int id);
 }
