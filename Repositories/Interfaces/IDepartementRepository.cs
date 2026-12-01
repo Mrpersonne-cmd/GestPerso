@@ -1,12 +1,13 @@
-using GestPerso.DTOs;
+using GestPerso.Models;
 
-namespace GestPerso.Services.Interfaces;
+namespace GestPerso.Repositories.Interfaces;
 
-public interface IDepartementService
+public interface IDepartementRepository
 {
-    IEnumerable<DepartementDto> GetAll();
-    DepartementDto GetById(int idDepartement);
-    DepartementDto Create(DepartementDto dto);
-    DepartementDto Update(int idDepartement, DepartementDto dto);
-    void Delete(int idDepartement);
+    IEnumerable<Departement> GetAll();
+    Departement? GetById(int idDepartement);
+    bool Exists(int idDepartement);
+    void Add(Departement departement);
+    void Update(Departement departement);
+    bool Delete(int idDepartement);
 }
