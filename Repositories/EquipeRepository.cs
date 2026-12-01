@@ -17,6 +17,8 @@ public class EquipeRepository : IEquipeRepository
 
     public Equipe? ObtenirParId(int id) => _store.Equipes.FirstOrDefault(e => e.IdEquipe == id);
 
+    public bool Existe(int idEquipe) => _store.Equipes.Any(e => e.IdEquipe == idEquipe);
+
     public void Ajouter(Equipe equipe) => _store.Equipes.Add(equipe);
 
     public bool Supprimer(int id)

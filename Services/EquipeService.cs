@@ -31,7 +31,7 @@ public class EquipeService : IEquipeService
             throw new ArgumentException("L'identifiant de l'équipe doit être un entier positif.");
         ValiderDescription(dto.Description);
 
-        if (_equipeRepository.ObtenirParId(dto.IdEquipe) is not null)
+        if (_equipeRepository.Existe(dto.IdEquipe))
             throw new InvalidOperationException($"Une équipe avec l'identifiant {dto.IdEquipe} existe déjà.");
 
         var equipe = new Equipe { IdEquipe = dto.IdEquipe, Description = dto.Description.Trim() };
