@@ -1,3 +1,5 @@
+using GestPerso.Clients;
+using GestPerso.ConsoleUI.Gestionnaire;
 using GestPerso.Data;
 using GestPerso.Repositories;
 using GestPerso.Repositories.Interfaces;
@@ -27,6 +29,7 @@ builder.Services.AddScoped<IEmployeService, EmployeService>();               // 
 builder.Services.AddScoped<IDepartementService, DepartementService>();       // Membre 2
 builder.Services.AddScoped<IPosteService, PosteService>();                   // Membre 2
 builder.Services.AddScoped<IEquipeService, EquipeService>();                 // Membre 3
+builder.Services.AddScoped<IStatistiquesService, StatistiquesService>();     // Membre 3
 
 // ---------------------------------------------------------------
 // 4. Contrôleurs (découverts automatiquement dans l'assembly :
@@ -34,6 +37,18 @@ builder.Services.AddScoped<IEquipeService, EquipeService>();                 // 
 //    EquipeController, StatistiquesController)
 // ---------------------------------------------------------------
 builder.Services.AddControllers();
+
+// ---------------------------------------------------------------
+// 4 bis. Client HTTP du Gestionnaire (Membre 4) : son constructeur
+//        reçoit un HttpClient dont la BaseAddress est définie ici.
+// ---------------------------------------------------------------
+var apiBaseUrl = builder.Configuration["GestPerso:ApiBaseUrl"]
+    ?? throw new InvalidOperationException("GestPerso:ApiBaseUrl manquant dans appsettings.json");
+
+builder.Services.AddHttpClient<ApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
 
 var app = builder.Build();
 
@@ -51,15 +66,12 @@ try
 {
     // -----------------------------------------------------------
     // 6. Interface console du Gestionnaire (Membre 4)
-    //    TODO : à brancher quand le nom de la classe et de la méthode
-    //    d'entrée de MenuGestionnaire seront convenus avec le Membre 4.
-    //    Exemple possible :
-    //        var menu = new MenuGestionnaire(new ApiClient(apiUrl!));
-    //        await menu.AfficherAsync();
-    //
-    //    En attendant, le serveur reste actif jusqu'à Ctrl+C.
+    //    ApiClient est fourni par l'injection de dépendances ;
+    //    le programme se termine quand le Gestionnaire choisit « Quitter ».
     // -----------------------------------------------------------
-    await app.WaitForShutdownAsync();
+    var apiClient = app.Services.GetRequiredService<ApiClient>();
+    var menu = new MenuGestionnaire(apiClient);
+    await menu.ExecuterAsync();
 }
 finally
 {
