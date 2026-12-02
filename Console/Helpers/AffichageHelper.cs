@@ -145,9 +145,9 @@ public static class AffichageHelper
         Console.WriteLine($"  Nom            : {e.Nom}");
         Console.WriteLine($"  Prénom         : {e.Prenom}");
         Console.WriteLine($"  Date naissance : {e.DateNaissance:yyyy-MM-dd}");
-        Console.WriteLine($"  Adresse        : {e.Adresse ?? "—"}");
-        Console.WriteLine($"  Téléphone      : {e.Telephone ?? "—"}");
-        Console.WriteLine($"  E-mail         : {e.Email ?? "—"}");
+        Console.WriteLine($"  Adresse        : {ValeurOuTiret(e.Adresse)}");
+        Console.WriteLine($"  Téléphone      : {ValeurOuTiret(e.Telephone)}");
+        Console.WriteLine($"  E-mail         : {ValeurOuTiret(e.Email)}");
         Console.WriteLine($"  Département    : {refs?.NomDepartement(e.IdDepartement) ?? e.IdDepartement.ToString()} (id {e.IdDepartement})");
         Console.WriteLine($"  Poste          : {refs?.NomPoste(e.IdPoste) ?? e.IdPoste.ToString()} (id {e.IdPoste})");
         Console.WriteLine($"  Équipe         : {(refs != null ? refs.NomEquipe(e.IdEquipe) : e.IdEquipe?.ToString() ?? "—")}"
@@ -219,7 +219,14 @@ public static class AffichageHelper
                 Console.WriteLine($"{marge}{nom} :");
                 foreach (var element in valeur.EnumerateArray())
                 {
-                    if (element.ValueKind == JsonValueKind.Object)
+                    if (element.ValueKind == JsonValueKind.Object
+                        && TrouverChamp(element, "libelle", out var libelle)
+                        && TrouverChamp(element, "nombreEmployes", out var nombre))
+                    {
+                        // Répartition { id, libelle, nombreEmployes } : « Informatique : 5 employé(s) »
+                        Console.WriteLine($"{marge}   - {Texte(libelle)} : {Texte(nombre)} employé(s)");
+                    }
+                    else if (element.ValueKind == JsonValueKind.Object)
                     {
                         string ligne = string.Join(" | ",
                             element.EnumerateObject().Select(p => $"{Libelle(p.Name)} : {Texte(p.Value)}"));
@@ -245,10 +252,40 @@ public static class AffichageHelper
         _ => valeur.GetRawText()
     };
 
-    /// <summary>"nombreEmployes" → "Nombre Employes".</summary>
+    private static string ValeurOuTiret(string? valeur) =>
+        string.IsNullOrWhiteSpace(valeur) ? "—" : valeur;
+
+    private static bool TrouverChamp(JsonElement objet, string nom, out JsonElement valeur)
+    {
+        foreach (var propriete in objet.EnumerateObject())
+        {
+            if (string.Equals(propriete.Name, nom, StringComparison.OrdinalIgnoreCase))
+            {
+                valeur = propriete.Value;
+                return true;
+            }
+        }
+        valeur = default;
+        return false;
+    }
+
+    private static readonly Dictionary<string, string> LibellesStatistiques = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["totalEmployes"] = "Nombre total d'employés",
+        ["totalDepartements"] = "Nombre total de départements",
+        ["totalPostes"] = "Nombre total de postes",
+        ["totalEquipes"] = "Nombre total d'équipes",
+        ["employesSansEquipe"] = "Employés sans équipe",
+        ["employesParDepartement"] = "Employés par département",
+        ["employesParPoste"] = "Employés par poste",
+        ["employesParEquipe"] = "Employés par équipe"
+    };
+
+    /// <summary>"totalEmployes" → "Nombre total d'employés" ; autres noms : "nombreXyz" → "Nombre Xyz".</summary>
     private static string Libelle(string nomPropriete)
     {
         if (string.IsNullOrEmpty(nomPropriete)) return nomPropriete;
+        if (LibellesStatistiques.TryGetValue(nomPropriete, out var connu)) return connu;
         string espace = Regex.Replace(nomPropriete, "([a-z0-9])([A-Z])", "$1 $2");
         return char.ToUpperInvariant(espace[0]) + espace[1..];
     }

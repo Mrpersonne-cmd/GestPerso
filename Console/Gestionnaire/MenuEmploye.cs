@@ -1,4 +1,3 @@
-
 using GestPerso.Clients;
 using GestPerso.ConsoleUI.Helpers;
 using GestPerso.DTOs;
@@ -8,7 +7,7 @@ namespace GestPerso.ConsoleUI.Gestionnaire;
 /// <summary>Sous-menu de gestion des employés (CRUD, §7.1).</summary>
 public class MenuEmploye
 {
-    // RG06 : caractère obligatoire ou facultatif du rattachement à une équipe À CONFIRMER par l'équipe.
+    // RG06 : décidé par l'équipe, le rattachement à une équipe est facultatif.
     private const bool EquipeObligatoire = false;
 
     private readonly ApiClient _api;
@@ -111,9 +110,9 @@ public class MenuEmploye
             Nom = nom,
             Prenom = prenom,
             DateNaissance = dateNaissance,
-            Adresse = adresse,
-            Telephone = telephone,
-            Email = email,
+            Adresse = adresse ?? string.Empty,
+            Telephone = telephone ?? string.Empty,
+            Email = email ?? string.Empty,
             IdDepartement = idDepartement,
             IdPoste = idPoste,
             IdEquipe = idEquipe
@@ -148,9 +147,9 @@ public class MenuEmploye
             Nom = SaisieHelper.LireTexte("Nom", actuel.Nom),
             Prenom = SaisieHelper.LireTexte("Prénom", actuel.Prenom),
             DateNaissance = SaisieHelper.LireDate("Date de naissance", actuel.DateNaissance),
-            Adresse = SaisieHelper.LireTexteOptionnel("Adresse", actuel.Adresse),
-            Telephone = SaisieHelper.LireTexteOptionnel("Téléphone", actuel.Telephone),
-            Email = SaisieHelper.LireEmail("E-mail", actuel.Email),
+            Adresse = SaisieHelper.LireTexteOptionnel("Adresse", actuel.Adresse) ?? string.Empty,
+            Telephone = SaisieHelper.LireTexteOptionnel("Téléphone", actuel.Telephone) ?? string.Empty,
+            Email = SaisieHelper.LireEmail("E-mail", actuel.Email) ?? string.Empty,
             IdDepartement = SaisieHelper.ChoisirId("Département", refs.ChoixDepartements, actuel.IdDepartement),
             IdPoste = SaisieHelper.ChoisirId("Poste", refs.ChoixPostes, actuel.IdPoste),
             IdEquipe = ChoisirEquipe(refs, actuel.IdEquipe)
