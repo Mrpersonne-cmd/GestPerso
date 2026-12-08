@@ -20,26 +20,26 @@ public class EquipeService : IEquipeService
         _employeRepository = employeRepository;
     }
 
-    public IEnumerable<EquipeDto> GetAll() =>
-        _equipeRepository.GetAll().Select(ToDto).ToList();
+    public IEnumerable<EquipeDto> ObtenirTous() =>
+        _equipeRepository.ObtenirTous().Select(ToDto).ToList();
 
-    public EquipeDto GetById(int id) => ToDto(Trouver(id));
+    public EquipeDto ObtenirParId(int id) => ToDto(Trouver(id));
 
-    public EquipeDto Create(EquipeDto dto)
+    public EquipeDto Ajouter(EquipeDto dto)
     {
         if (dto.IdEquipe <= 0)
             throw new ArgumentException("L'identifiant de l'équipe doit être un entier positif.");
         ValiderDescription(dto.Description);
 
-        if (_equipeRepository.GetById(dto.IdEquipe) is not null)
+        if (_equipeRepository.Existe(dto.IdEquipe))
             throw new InvalidOperationException($"Une équipe avec l'identifiant {dto.IdEquipe} existe déjà.");
 
         var equipe = new Equipe { IdEquipe = dto.IdEquipe, Description = dto.Description.Trim() };
-        _equipeRepository.Add(equipe);
+        _equipeRepository.Ajouter(equipe);
         return ToDto(equipe);
     }
 
-    public EquipeDto Update(int id, EquipeDto dto)
+    public EquipeDto Modifier(int id, EquipeDto dto)
     {
         ValiderDescription(dto.Description);
         var equipe = Trouver(id);
@@ -47,7 +47,7 @@ public class EquipeService : IEquipeService
         return ToDto(equipe);
     }
 
-    public void Delete(int id)
+    public void Supprimer(int id)
     {
         Trouver(id);
 
@@ -56,11 +56,11 @@ public class EquipeService : IEquipeService
             throw new InvalidOperationException(
                 "Suppression impossible : des employés sont rattachés à cette équipe. Réaffectez-les d'abord.");
 
-        _equipeRepository.Delete(id);
+        _equipeRepository.Supprimer(id);
     }
 
     private Equipe Trouver(int id) =>
-        _equipeRepository.GetById(id)
+        _equipeRepository.ObtenirParId(id)
         ?? throw new KeyNotFoundException($"Aucune équipe avec l'identifiant {id}.");
 
     private static void ValiderDescription(string? description)

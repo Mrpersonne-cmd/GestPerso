@@ -4,8 +4,9 @@ namespace GestPerso.Repositories.Interfaces;
 
 public interface IEquipeRepository
 {
-    IEnumerable<Equipe> GetAll();
-    Equipe? GetById(int id);
-    void Add(Equipe equipe);
-    bool Delete(int id);
+    IEnumerable<Equipe> ObtenirTous();
+    Equipe? ObtenirParId(int id);
+    bool Existe(int idEquipe);
+    void Ajouter(Equipe equipe);
+    bool Supprimer(int id);
 }

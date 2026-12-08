@@ -16,31 +16,31 @@ public class EquipeController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll() =>
-        Executer(() => Ok(_service.GetAll()));
+    public IActionResult ObtenirTous() =>
+        Executer(() => Ok(_service.ObtenirTous()));
 
     [HttpGet("{id:int}")]
-    public IActionResult GetById(int id) =>
-        Executer(() => Ok(_service.GetById(id)));
+    public IActionResult ObtenirParId(int id) =>
+        Executer(() => Ok(_service.ObtenirParId(id)));
 
     [HttpPost]
-    public IActionResult Create([FromBody] EquipeDto dto) =>
+    public IActionResult Ajouter([FromBody] EquipeDto dto) =>
         Executer(() =>
         {
-            var cree = _service.Create(dto);
-            return CreatedAtAction(nameof(GetById), new { id = cree.IdEquipe },
+            var cree = _service.Ajouter(dto);
+            return CreatedAtAction(nameof(ObtenirParId), new { id = cree.IdEquipe },
                 new { message = "Équipe ajoutée avec succès", data = cree });
         });
 
     [HttpPut("{id:int}")]
-    public IActionResult Update(int id, [FromBody] EquipeDto dto) =>
-        Executer(() => Ok(new { message = "Équipe modifiée avec succès", data = _service.Update(id, dto) }));
+    public IActionResult Modifier(int id, [FromBody] EquipeDto dto) =>
+        Executer(() => Ok(new { message = "Équipe modifiée avec succès", data = _service.Modifier(id, dto) }));
 
     [HttpDelete("{id:int}")]
-    public IActionResult Delete(int id) =>
+    public IActionResult Supprimer(int id) =>
         Executer(() =>
         {
-            _service.Delete(id);
+            _service.Supprimer(id);
             return Ok(new { message = "Équipe supprimée avec succès" });
         });
 

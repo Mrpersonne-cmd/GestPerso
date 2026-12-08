@@ -13,15 +13,17 @@ public class EquipeRepository : IEquipeRepository
         _store = store;
     }
 
-    public IEnumerable<Equipe> GetAll() => _store.Equipes.ToList();
+    public IEnumerable<Equipe> ObtenirTous() => _store.Equipes.ToList();
 
-    public Equipe? GetById(int id) => _store.Equipes.FirstOrDefault(e => e.IdEquipe == id);
+    public Equipe? ObtenirParId(int id) => _store.Equipes.FirstOrDefault(e => e.IdEquipe == id);
 
-    public void Add(Equipe equipe) => _store.Equipes.Add(equipe);
+    public bool Existe(int idEquipe) => _store.Equipes.Any(e => e.IdEquipe == idEquipe);
 
-    public bool Delete(int id)
+    public void Ajouter(Equipe equipe) => _store.Equipes.Add(equipe);
+
+    public bool Supprimer(int id)
     {
-        var equipe = GetById(id);
+        var equipe = ObtenirParId(id);
         return equipe is not null && _store.Equipes.Remove(equipe);
     }
 }
